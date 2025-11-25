@@ -14,5 +14,7 @@ The Backup Manager Role acts as the manager of backups, while all backup-related
 
 The Backup Nodes are providing endpoints to accept delegated tasks to do the work of creating an actual backup and it's backupdata. This aspect of the application is of lesser importance, hence its rather a mocked, static manner, while storing backup data is represented by storing some random data on different Backuo Node Postgres DB tables for each Backup Node (using the same Postgres Instance in the entire Docker Compose Setup).
 
+Shared functionality as an example is the initiation of a registration process of nodes that try to register them self at the cm on backend startup so the CM knows which nodes / backends to use / communicate with for replication, etc.
+
 
 
