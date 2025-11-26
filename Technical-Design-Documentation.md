@@ -7,6 +7,7 @@ The application is intended in a cluster-manner and therefore Docker is utilized
 
 # Frontend
 The Frontend is deployed as one container for the interaction with human users.
+It consists of 3 main functionalities (users, nodes, backups) to let users interact with the cluster manager interface. 
 
 # Backend
 The Backend is one whole application which consists of 4 parts, the shared part is code, functionality / endpoints that are present on all backend instances. Then there are 3 parts of the application that are each mostly unique and only run depending on as what role the container / backend should be working as decided by runtime configuration.
