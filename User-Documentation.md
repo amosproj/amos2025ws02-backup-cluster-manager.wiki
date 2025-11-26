@@ -45,9 +45,7 @@ The Cluster Manager manages and **synchronizes** user and group configurations a
 
 | Feature | Description |
 | :--- | :--- |
-| **View Users** | Users can be viewed as a list in the frontend. 
-<img width="1871" height="1596" alt="grafik" src="https://github.com/user-attachments/assets/1c5d0da7-0817-4204-9279-427010048ad1" />
- |
+| **View Users** | Users can be viewed as a list in the frontend. <img width="1871" height="1596" alt="grafik" src="https://github.com/user-attachments/assets/1c5d0da7-0817-4204-9279-427010048ad1" />|
 | **Create New Users/Groups** | New users can be created through the frontend. A name and a password as well as a predefined group are required for the creation. |
 | **Disable/Remove Users/Groups** | Users can be disabled or removed. The UI lets you select a user you want to change for this purpose. |
 | **Search and Filter** | Users can be searched by their name and ID or filtered by their current state **‘enabled’/’disabled’**. |
