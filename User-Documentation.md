@@ -1,4 +1,4 @@
-# Cluster Manager – User Documentation (Sprint 06) 🚀
+# Cluster Manager – User Documentation (Sprint 06) 
 
 ---
 
