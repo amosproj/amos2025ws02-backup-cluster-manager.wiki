@@ -13,8 +13,9 @@ The Frontend is deployed as one container for the interaction with human users.
 - **Nodes** — Monitor and manage SEP Sesam Server Nodes
 - **Backups** — View and manage backup tasks
 - **Permissions** - View group permissions
-- **Clients** - 
-- **Dashboard** — Embedded Grafana metrics visualization
+- **Clients** - View registered backup clients
+- **Tasks** - Track backup task execution and status
+-- **Dashboard** — Embedded Grafana metrics visualization
 
 The Frontend exclusively communicates with the Cluster Manager backend.
 
@@ -24,24 +25,41 @@ The Backend is a single application with modular functionality. The **shared** c
 
 ## Cluster Manager
 
-The Cluster Manager acts as the **leader role** in the cluster:
+The Cluster Manager acts as the **leader role** in the cluster. It is a Backup Node with the `cluster_manager` profile activated.
 
+**Responsibilities:**
 - Serves as the backbone backend to the Frontend (exclusive communication)
 - Handles metadata and authentication
 - Manages and orchestrates Backup Node instances
 - Synchronizes users, groups, and permissions across nodes
 - Proxies requests to downstream nodes
+- Node health monitoring via heartbeat mechanism
+- Executes backup tasks like any other Backup Node
+
+**Databases:**
+- `bcm` — Cluster metadata (users, groups, node registry)
+- `bcm_node0` — Cluster Manager's own backup data
+
+**Spring Profile:** `cluster_manager` (in addition to environment profile like `dev`)
 
 ## Backup Node
 
 Backup Nodes provide endpoints to accept delegated tasks:
 
+**All backend instances are Backup Nodes**, including the Cluster Manager. Backup Nodes provide endpoints to accept delegated tasks:
+
+**Responsibilities:**
 - Execute backup creation tasks
 - Store backup data (simulated via random data in PostgreSQL tables)
 - Each Backup Node uses its own database schema (`bcm_nodeX`)
-- Self-register with the Cluster Manager on startup
+- Self-register with the Cluster Manager on startup (except CM itself)
 
 > **Note:** Backup functionality is simulated/mocked for this MVP. Actual backup data is represented by storing random data in separate PostgreSQL tables per node.
+
+**Database:**
+- `bcm_nodeX` — Node-specific backup data (X = node identifier)
+
+**Spring Profile:** Environment profile only (e.g., `dev`). The `cluster_manager` profile is **only** added to the Cluster Manager instance.
 
 ## Shared Functionality
 Code and endpoints present on all backend instances:
@@ -57,11 +75,9 @@ PostgreSQL is used with the following schema structure:
 
 | Node Type | Database | Purpose |
 |-----------|----------|---------|
-| Cluster Manager | `bcm` | Cluster metadata, users, groups |
-| Cluster Manager | `bcm_node0` | CM's own backup data |
-| Backup Node X | `bcm_nodeX` | Node-specific backup data |
+| Cluster Manager | `bcm` | Cluster metadata, users, groups, node registry |
+| All Nodes (including CM) | `bcm_nodeX` | Each node's backup data (node0 for CM, node1-6 for others) |
 
 All databases run in the same PostgreSQL instance within the Docker Compose setup.
 
-
-
+**Note:** The Cluster Manager uses **both** `bcm` (for cluster metadata) and `bcm_node0` (for its own backup data), demonstrating that it participates as both leader and worker.
