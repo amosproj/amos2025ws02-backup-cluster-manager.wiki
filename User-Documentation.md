@@ -34,10 +34,9 @@ Note: The Cluster Manager also functions as a Backup Node, participating in back
 
 ### First-Time Setup
 If you're an administrator setting up the system for the first time:
-1. Create user groups with appropriate permissions
-2. Add users and assign them to groups
-3. Verify nodes are registered and healthy
-4. Configure your first backup task
+1. Add users and assign them to groups
+2. Verify nodes are registered and healthy
+3. Configure your first backup task
 
 ### Navigation
 The main menu provides access to:
