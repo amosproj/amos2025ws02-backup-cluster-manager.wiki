@@ -1,6 +1,14 @@
 # Automated Build Process
 The backend and frontend of the application is run through a pipeline of building the application and executing unit tests seperatly on each push on every branch.
 
+| Component | Workflow | Actions |
+|-----------|----------|---------|
+| Backend | `build-backend.yml` | Build application, run unit tests |
+| Frontend | `build-frontend.yml` | Build application, run unit tests |
+
+[![Backend CI](https://github.com/amosproj/amos2025ws02-backup-cluster-manager/actions/workflows/build-backend.yml/badge.svg)](https://github.com/amosproj/amos2025ws02-backup-cluster-manager/actions/workflows/build-backend.yml)
+[![Frontend CI](https://github.com/amosproj/amos2025ws02-backup-cluster-manager/actions/workflows/build-frontend.yml/badge.svg)](https://github.com/amosproj/amos2025ws02-backup-cluster-manager/actions/workflows/build-frontend.yml)
+
 # Building / Deploy the Application Setup locally
 
 ## Requirements
@@ -9,6 +17,79 @@ The backend and frontend of the application is run through a pipeline of buildin
 
 ## Starting the Setup
 
-Once the repository is checkout out, on the project root directory execute "docker compose --profile test up --build" to compile, build and start the application(s) in a test setup manner that represents all aspects of the application (database, frontend and as multiple containers of the backend representing the different roles / parts of the application).
+Once the repository is checked out, on the project root directory execute:
 
-Under http://localhost:4200 you can view the UI of the application and interact with it as a user. 
+```bash
+docker compose --profile test up --build
+```
+
+This will compile, build and start the application(s) in a test setup manner that represents all aspects of the application (database, frontend and multiple containers of the backend representing the different roles/parts of the application).
+
+Under **http://localhost:4200** you can view the UI of the application and interact with it as a user.
+
+| Component | Container | Port |
+|-----------|-----------|------|
+| Frontend | Angular + Nginx | 4200 |
+| Cluster Manager | Spring Boot | 8080 |
+| Backup Nodes | Spring Boot (simulated) | — |
+| Database | PostgreSQL | 5432 |
+| Prometheus | Metrics collection | 9090 |
+| Grafana | Metrics visualization | 3000 |
+
+### Accessing the Application
+
+| Service | URL | Credentials |
+|---------|-----|-------------|
+| **Frontend (UI)** | http://localhost:4200 | — |
+| Backend API | http://localhost:8080 | — |
+| Grafana | http://localhost:3000 | admin / admin |
+| Prometheus | http://localhost:9090 | — |
+
+### Alternative Profiles
+
+| Command | Description |
+|---------|-------------|
+| `docker compose up --build` | Frontend + Cluster Manager + Database only |
+| `docker compose --profile test up --build` | Full stack with simulated Backup Nodes |
+
+### Stopping the Application
+
+```bash
+docker compose --profile test down
+```
+
+To remove volumes (clean database):
+```bash
+docker compose --profile test down -v
+docker compose --profile test down -v
+```
+
+## Building Individual Components
+
+### Backend
+
+```bash
+cd backend
+mvn clean install
+mvn spring-boot:run -Dspring-boot.run.profiles=cluster_manager,dev
+```
+
+### Frontend
+
+```bash
+cd frontend
+npm install
+ng serve
+```
+
+## Docker Images
+
+Build images separately:
+
+```bash
+# Backend
+docker build -t backend:latest ./backend
+
+# Frontend
+docker build -t frontend:latest ./frontend
+```
