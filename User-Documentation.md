@@ -8,8 +8,10 @@ The **Backup Cluster Manager** project (AMOS) aims to develop a distributed back
 
 | Role | Description |
 |------|-------------|
-| **Cluster Manager** | Supervisor instance managing the entire node grid |
-| **Backup Node** | Handles backup operations (simulated) |
+| **Cluster Manager** | Supervisor instance managing the entire node grid and provides the user interface |
+| **Backup Node** | Worker nodes that execute backup operations (currently simulated) |
+
+Note: The Cluster Manager also functions as a Backup Node, participating in backup tasks while providing leadership and coordination.
 
 ### Key Cluster Manager Responsibilities:
 
@@ -23,6 +25,30 @@ The **Backup Cluster Manager** project (AMOS) aims to develop a distributed back
 
 ---
 
+## 2. Getting Started
+
+### Accessing the System
+1. Open your web browser and navigate to: `http://localhost:4200`
+2. Log in with your credentials
+3. You'll see the main dashboard upon successful login
+
+### First-Time Setup
+If you're an administrator setting up the system for the first time:
+1. Create user groups with appropriate permissions
+2. Add users and assign them to groups
+3. Verify nodes are registered and healthy
+4. Configure your first backup task
+
+### Navigation
+The main menu provides access to:
+- **Dashboard** — System metrics and overview
+- **Nodes** — Node management
+- **Users** — User management
+- **Backups** — Backup operations
+- **Tasks** — Task monitoring
+- **Clients** — Client systems
+- **Permissions** — Group permissions
+
 ## 2. Managing SEP sesam Server Nodes
 
 The Cluster Manager manages all known **SEP sesam Server Nodes** and stores this information in a database table.
@@ -33,6 +59,12 @@ The Cluster Manager manages all known **SEP sesam Server Nodes** and stores this
 | Node Registration | Nodes self-register with the Cluster Manager on startup |
 | Heartbeat Monitoring | Automatic detection of node failures |
 | Search & Filter | Find nodes by name, status, or other criteria |
+
+### How to View Nodes
+1. Navigate to **Nodes** in the main menu
+2. View the list of all registered nodes with their current status
+3. Use the search bar to find specific nodes by name or ID
+4. Click on a node to view detailed information
 
 ---
 
@@ -59,6 +91,15 @@ The Cluster Manager manages and **synchronizes** user and group configurations a
 | **Restore User** | Can restore backups, no user management |
 | **Backup User** | Can create backups, no user management |
 
+### How to Create a User
+1. Navigate to **Users** in the main menu
+2. Click the **Create User** button
+3. Fill in the required fields:
+   - Username
+   - Password
+   - Group assignment
+4. Click **Save**
+
 ## 4. Managing Backups
 
 Users can create backups by calling a specific endpoint. In the frontend, the configured backups can be viewed and managed.
@@ -70,6 +111,19 @@ Users can create backups by calling a specific endpoint. In the frontend, the co
 | Delete Backup | Remove backup from the system |
 | Search & Filter | Filter by status (pending, running, completed, failed) |
 | Task Monitoring | Real-time progress tracking for running backups |
+
+### How to Create a Backup
+1. Navigate to **Backups** in the main menu
+2. Click **Create Backup**
+3. Select the target client and task on a specific node
+5. Click **Add Backup**
+6. Monitor progress in the table
+
+### How to Delete a Backup
+1. Go to **Backups**
+2. Find the backup you want to remove
+3. Click the **Delete** button
+4. Confirm the deletion
 
 ## 5. Client Management
 
