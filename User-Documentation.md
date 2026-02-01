@@ -11,8 +11,6 @@ The **Backup Cluster Manager** project (AMOS) aims to develop a distributed back
 | **Cluster Manager** | Supervisor instance managing the entire node grid |
 | **Backup Node** | Handles backup operations (simulated) |
 
-The **Cluster Manager** acts as the **supervisor instance** and manages the entire grid of service nodes.
-
 ### Key Cluster Manager Responsibilities:
 
 * Managing the **addition or removal** of service nodes.
@@ -50,7 +48,16 @@ The Cluster Manager manages and **synchronizes** user and group configurations a
 | Enable/Disable | Temporarily disable users without deletion |
 | Delete User | Permanently remove user from the system |
 | Search & Filter | Search by name/ID, filter by enabled/disabled status |
----
+
+### User Roles
+
+| Role | Permissions |
+|------|-------------|
+| **Superuser** | All permissions, can create/remove admins |
+| **Administrator** | Full access except admin management |
+| **Operator** | Read-only access to backups (no modifications) |
+| **Restore User** | Can restore backups, no user management |
+| **Backup User** | Can create backups, no user management |
 
 ## 4. Managing Backups
 
@@ -63,3 +70,22 @@ Users can create backups by calling a specific endpoint. In the frontend, the co
 | Delete Backup | Remove backup from the system |
 | Search & Filter | Filter by status (pending, running, completed, failed) |
 | Task Monitoring | Real-time progress tracking for running backups |
+
+## 5. Client Management
+
+Manage systems that are backed up by SEP Sesam Server Nodes.
+
+| Feature | Description |
+|---------|-------------|
+| View Clients | List all clients across the cluster |
+| Search & Filter | Find clients by name or associated node |
+
+## 6. Dashboard
+
+The dashboard displays an **embedded Grafana dashboard** showing real-time system metrics directly in the frontend.
+
+**Available Metrics:**
+- CPU and memory usage per node
+- HTTP request rates and latencies
+- Backup task duration and success rates
+- JVM heap and garbage collection stats
