@@ -7,24 +7,61 @@ The application is intended in a cluster-manner and therefore Docker is utilized
 
 # Frontend
 The Frontend is deployed as one container for the interaction with human users.
-It consists of 3 main functionalities (users, nodes, backups) to let users interact with the cluster manager interface. 
+
+**Main Features:**
+- **Users** — Manage users and groups
+- **Nodes** — Monitor and manage SEP Sesam Server Nodes
+- **Backups** — View and manage backup tasks
+- **Permissions** - View group permissions
+- **Clients** - 
+- **Dashboard** — Embedded Grafana metrics visualization
+
+The Frontend exclusively communicates with the Cluster Manager backend.
 
 # Backend
-The Backend is one whole application which consists of 4 parts, the shared part is code, functionality / endpoints that are present on all backend instances. Then there are 3 parts of the application that are each mostly unique and only run depending on as what role the container / backend should be working as decided by runtime configuration.
+
+The Backend is a single application with modular functionality. The **shared** code runs on all backend instances, while role-specific code is activated via runtime configuration (Spring profiles).
 
 ## Cluster Manager
 
-The Cluster Manager Role acts as a Leader Role in this cluster, representing the backbone backend to the Frontend (Frontend exclusivly communicates with CM-Role Backend) handling Metadata, Authentication and Managing / Orchestarting other backend instances aswell as configuration of all the other actual instances.
+The Cluster Manager acts as the **leader role** in the cluster:
 
-## Backup Manager
-The Backup Manager Role acts as the manager of backups, while all backup-related requests that are initiated through human users via the frontend go through the cluster manager (stores Backup Metadata) or tasks like backup-related cronjobs, are propageted to the Backup Manager which then propagetes and manages the communication and delegation to other Backup Node-Backend Instances that actually do the backup work.
-
+- Serves as the backbone backend to the Frontend (exclusive communication)
+- Handles metadata and authentication
+- Manages and orchestrates Backup Node instances
+- Synchronizes users, groups, and permissions across nodes
+- Proxies requests to downstream nodes
 
 ## Backup Node
-The Backup Nodes are providing endpoints to accept delegated tasks to do the work of creating an actual backup and it's backupdata. This aspect of the application is of lesser importance, hence its rather a mocked, static manner, while storing backup data is represented by storing some random data on different Backuo Node Postgres DB tables for each Backup Node (using the same Postgres Instance in the entire Docker Compose Setup).
+
+Backup Nodes provide endpoints to accept delegated tasks:
+
+- Execute backup creation tasks
+- Store backup data (simulated via random data in PostgreSQL tables)
+- Each Backup Node uses its own database schema (`bcm_nodeX`)
+- Self-register with the Cluster Manager on startup
+
+> **Note:** Backup functionality is simulated/mocked for this MVP. Actual backup data is represented by storing random data in separate PostgreSQL tables per node.
 
 ## Shared Functionality
-Shared functionality as an example is the initiation of a registration process of nodes that try to register them self at the cm on backend startup so the CM knows which nodes / backends to use / communicate with for replication, etc.
+Code and endpoints present on all backend instances:
+
+- **Node Registration** — Nodes self-register with the Cluster Manager on startup
+- **Heartbeat** — Health check mechanism for node monitoring
+- **Common Models** — Shared domain models and DTOs
+- **Base Configuration** — Security, CORS, web configuration
+
+## Database
+
+PostgreSQL is used with the following schema structure:
+
+| Node Type | Database | Purpose |
+|-----------|----------|---------|
+| Cluster Manager | `bcm` | Cluster metadata, users, groups |
+| Cluster Manager | `bcm_node0` | CM's own backup data |
+| Backup Node X | `bcm_nodeX` | Node-specific backup data |
+
+All databases run in the same PostgreSQL instance within the Docker Compose setup.
 
 
 
