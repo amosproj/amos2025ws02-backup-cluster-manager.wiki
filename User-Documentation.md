@@ -1,4 +1,4 @@
-# Cluster Manager – User Documentation
+# Cluster Manager
 
 ---
 
