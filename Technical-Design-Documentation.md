@@ -15,7 +15,7 @@ The Frontend is deployed as one container for the interaction with human users.
 - **Permissions** - View group permissions
 - **Clients** - View registered backup clients
 - **Tasks** - Track backup task execution and status
--- **Dashboard** — Embedded Grafana metrics visualization
+- **Dashboard** — Embedded Grafana metrics visualization
 
 The Frontend exclusively communicates with the Cluster Manager backend.
 
