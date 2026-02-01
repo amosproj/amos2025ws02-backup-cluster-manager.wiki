@@ -82,14 +82,41 @@ npm install
 ng serve
 ```
 
-## Docker Images
+## Stress Testing
 
-Build images separately:
+### Setup
+
+In `docker-compose.yml`, change the cluster-manager profile:
+
+```yaml
+- SPRING_PROFILES_ACTIVE=cluster_manager,test-runner
+```
+
+### Running a Test
 
 ```bash
-# Backend
-docker build -t backend:latest ./backend
-
-# Frontend
-docker build -t frontend:latest ./frontend
+docker compose --profile test-backup-volume-create up --build
 ```
+
+Results are written to `/stress-test/test-backup-volume-create/results/`
+
+### Available Tests
+
+| Test | Description | Config |
+|------|-------------|--------|
+| `test-backup-volume-create` | Concurrent backup creation across nodes | `MAX_VUS`, `ITERATIONS` |
+| `test-backup-volume-delete` | Create + delete backups concurrently | `MAX_VUS`, `ITERATIONS` |
+| `test-backup-volume-read` | Stress `GET /api/v1/cm/backups` with ramping users | `INITIAL_BACKUPS`, `BACKUP_INCREMENT`, `ITERATIONS` |
+
+### Configuration
+
+Configure tests via environment variables in `docker-compose.yml`:
+
+| Variable | Description |
+|----------|-------------|
+| `MAX_VUS` | Maximum number of concurrent virtual users |
+| `ITERATIONS` | Number of test iterations to perform |
+| `INITIAL_BACKUPS` | Initial backups to create (read test only) |
+| `BACKUP_INCREMENT` | Backups added per iteration (read test only) |
+
+Each test folder (`/stress-test/test-*/`) contains its own `README.md` with detailed instructions.
