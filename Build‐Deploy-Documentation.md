@@ -61,7 +61,6 @@ docker compose --profile test down
 To remove volumes (clean database):
 ```bash
 docker compose --profile test down -v
-docker compose --profile test down -v
 ```
 
 ## Building Individual Components
