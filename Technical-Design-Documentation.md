@@ -81,3 +81,67 @@ PostgreSQL is used with the following schema structure:
 All databases run in the same PostgreSQL instance within the Docker Compose setup.
 
 **Note:** The Cluster Manager uses **both** `bcm` (for cluster metadata) and `bcm_node0` (for its own backup data), demonstrating that it participates as both leader and worker.
+
+## Core Domain Models
+
+### Cluster Metadata (`bcm`)
+- **User**: id, username, password_hash, created_at
+- **Group**: id, name, permissions[]
+- **Node**: id, hostname, port, status, last_heartbeat
+- **UserGroup**: user_id, group_id (many-to-many)
+
+### Backup Data (`bcm_nodeX`)
+- **Backup**: id, client_id, task_id, data_blob, created_at, size
+- **Task**: id, type, status, scheduled_at, completed_at
+- **Client**: id, name, registered_at, node_id
+
+## REST API Structure
+
+### Frontend-Facing (Cluster Manager Only)
+
+#### Node Management
+| Method | Endpoint | Description | Permission |
+|--------|----------|-------------|------------|
+| GET    | `/api/v1/cm/nodes` | List all nodes (paginated) | NODE_READ |
+| GET    | `/api/v1/cm/nodes/{id}` | Get node by ID | NODE_READ |
+| PUT    | `/api/v1/cm/node` | Update node managed mode | NODE_UPDATE |
+
+#### User Management
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET    | `/api/v1/cm/users` | List all users |
+| POST   | `/api/v1/cm/users` | Create user |
+
+#### Backup Management
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| POST   | `/api/v1/cm/backups` | Trigger backup task |
+
+## Security Design
+
+### Authentication
+- Session-based (Spring Security WebSession)
+
+### Authorization
+- **Role-based**: ADMIN, OPERATOR, VIEWER (hierarchical ranking)
+- **Permission-based enforcement**: Roles grant permissions (NODE_READ, NODE_UPDATE, NODE_DELETE, NODE_CONTROL, etc.)
+- **Enforcement**: `@PreAuthorize` annotations on endpoints
+
+
+## Observability
+
+### Logging
+- **Framework**: SLF4J + Logback
+- **Levels**: DEBUG (dev), INFO (prod)
+- **Correlation IDs**: Track requests across nodes
+
+### Metrics (Grafana)
+- Node health status
+- Backup task success rate
+- Database connection pool usage
+- API response times
+
+**Heartbeat Mechanism:**
+- Cluster Manager pings all nodes to check availability
+- Ping timeout: 5 seconds per node
+- Recovery: Automatic reactivation on next successful ping
