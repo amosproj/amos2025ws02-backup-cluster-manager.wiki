@@ -59,7 +59,7 @@ The Cluster Manager manages all known **SEP sesam Server Nodes** and stores this
 | Heartbeat Monitoring | Automatic detection of node failures |
 | Search & Filter | Find nodes by name, status, or other criteria |
 
-### How to View Nodes
+### View Nodes
 1. Navigate to **Nodes** in the main menu
 2. View the list of all registered nodes with their current status
 3. Use the search bar to find specific nodes by name or ID
@@ -111,19 +111,6 @@ Users can create backups by calling a specific endpoint. In the frontend, the co
 | Search & Filter | Filter by status (pending, running, completed, failed) |
 | Task Monitoring | Real-time progress tracking for running backups |
 
-### How to Create a Backup
-1. Navigate to **Backups** in the main menu
-2. Click **Create Backup**
-3. Select the target client and task on a specific node
-5. Click **Add Backup**
-6. Monitor progress in the table
-
-### How to Delete a Backup
-1. Go to **Backups**
-2. Find the backup you want to remove
-3. Click the **Delete** button
-4. Confirm the deletion
-
 ## 5. Client Management
 
 Manage systems that are backed up by SEP Sesam Server Nodes.
@@ -133,7 +120,39 @@ Manage systems that are backed up by SEP Sesam Server Nodes.
 | View Clients | List all clients across the cluster |
 | Search & Filter | Find clients by name or associated node |
 
-## 6. Dashboard
+## 6. Managing Tasks
+Tasks define **scheduled backup operations** that run automatically at specified intervals. Each task is associated with a specific client and node, determining what data gets backed up and where.
+
+### 6.1 Viewing Tasks
+
+| Feature | Description |
+| :--- | :--- |
+| View Tasks | List all configured tasks with schedules and status |
+| Search & Filter | Find by name or filter by enabled/disabled status |
+| Sort | Sort by ID, name, interval, or enabled status |
+
+Navigate to **Tasks** → view paginated list → use search/filters → click column headers to sort.
+
+### 6.2 Creating a Task
+
+Tasks automate backup operations by defining what should be backed up, where, and how often.
+
+**Prerequisites:** At least one node and client configured; Administrator/Superuser permissions required.
+
+**How to Create a Task:**
+1. Navigate to **Tasks** in the main menu
+2. Click the **Create Task** button (visible only to users with task creation permissions)
+3. Fill in the required fields in the modal:
+   - **Name**: Descriptive identifier for the task
+   - **Source**: Path or data source to be backed up
+   - **Client Selection**: Choose which client system to back up
+   - **Interval**: Select backup frequency (Daily, Weekly, or Monthly)
+   - **Enabled**: Toggle to activate/deactivate the task immediately
+4. Click **Save** to create the task
+
+Tasks run automatically based on interval (Daily: 24h, Weekly: 7d, Monthly: 30d). The Cluster Manager distributes tasks across nodes. Track progress in **Backups** section.
+
+## 7. Dashboard
 
 The dashboard displays an **embedded Grafana dashboard** showing real-time system metrics directly in the frontend.
 
