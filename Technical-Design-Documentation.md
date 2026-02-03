@@ -99,23 +99,38 @@ All databases run in the same PostgreSQL instance within the Docker Compose setu
 
 ### Frontend-Facing (Cluster Manager Only)
 
+**Note:** Representative endpoints shown. See controller classes for complete API.
+
+#### Authentication
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| POST   | `/api/v1/cm/auth/login` | User login |
+| GET    | `/api/v1/cm/auth/validate` | Validate session |
+
 #### Node Management
 | Method | Endpoint | Description | Permission |
 |--------|----------|-------------|------------|
-| GET    | `/api/v1/cm/nodes` | List all nodes (paginated) | NODE_READ |
-| GET    | `/api/v1/cm/nodes/{id}` | Get node by ID | NODE_READ |
-| PUT    | `/api/v1/cm/node` | Update node managed mode | NODE_UPDATE |
+| GET    | `/api/v1/cm/nodes` | List nodes | NODE_READ |
+| DELETE | `/api/v1/cm/node/{id}` | Delete node | NODE_DELETE |
 
 #### User Management
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| GET    | `/api/v1/cm/users` | List all users |
+| GET    | `/api/v1/cm/users` | List users |
 | POST   | `/api/v1/cm/users` | Create user |
 
 #### Backup Management
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| POST   | `/api/v1/cm/backups` | Trigger backup task |
+| GET| `/api/v1/cm/backups` | Get backups |
+
+### Internal (All Nodes)
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| POST   | `/api/v1/cm/register` | Node registration |
+| GET    | `/api/v1/ping` | Heartbeat check |
+| POST   | `/api/v1/bn/backups/{id}/execute` | Execute backup |
 
 ## Security Design
 
