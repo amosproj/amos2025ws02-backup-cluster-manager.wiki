@@ -1,4 +1,4 @@
-# Overview
+# Technical Design Documentation
 
 The application consists of an TypeScript-Angular Frontend, a Java-Spring Boot Backend and a Postgres DB.
 
