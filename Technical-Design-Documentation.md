@@ -4,11 +4,70 @@ The application consists of an TypeScript-Angular Frontend, a Java-Spring Boot B
 
 The application is intended in a cluster-manner and therefore Docker is utilized for the Container Runtimes and Docker Compose as an Ochestration Tool.
 
+**Core Components:**
+- **Angular Frontend** — User interface for cluster management
+- **Spring Boot Backend** — Distributed application with profile-based roles
+- **PostgreSQL Database** — Multi-schema data persistence
 
-# Frontend
-The Frontend is deployed as one container for the interaction with human users.
+## Technology Stack
 
-**Main Features:**
+### Frontend
+| Component | Technology | Version |
+|-----------|------------|---------|
+| Framework | Angular | 20.3.6 |
+| HTTP Client | Angular HttpClient | - |
+| Routing | Angular Router | - |
+| Production Server | Nginx | Latest |
+
+### Backend
+| Component | Technology | Version |
+|-----------|------------|---------|
+| Framework | Spring Boot | 3.x |
+| Reactive Stack | Spring WebFlux | 3.x |
+| Database | PostgreSQL | 15+ |
+| Data Access | R2DBC | - |
+| Migrations | Flyway | - |
+| Caching | Caffeine | - |
+| Testing | H2 (in-memory) | - |
+
+### Infrastructure
+| Component | Technology |
+|-----------|------------|
+| Containerization | Docker |
+| Orchestration | Docker Compose |
+| Monitoring | Prometheus + Grafana |
+| Load Testing | k6 |
+
+## Architecture Patterns
+
+### Backend Design
+
+**Profile-Based Role Activation:**
+```
+Single Application Codebase
+├── shared/           # All nodes
+├── cluster_manager/  # @Profile("cluster_manager")
+```
+
+**Reactive Programming:**
+- Non-blocking I/O with `Mono<T>` and `Flux<T>`
+- R2DBC for reactive database access
+- WebClient for inter-node HTTP communication
+
+**Caching Strategy:**
+- Caffeine cache (5 min TTL, 100 entries max)
+- Event-driven invalidation
+- Cluster Manager polls nodes every 5 seconds for cache events
+
+
+### Frontend (Angular)
+
+**Core Services:**
+- `AuthService` — Session management
+- `ApiService` — HTTP communication with Cluster Manager
+- `PermissionGuard` — Route-level authorization
+
+**Feature Modules:**
 - **Users** — Manage users and groups
 - **Nodes** — Monitor and manage SEP Sesam Server Nodes
 - **Backups** — View and manage backup tasks
@@ -131,6 +190,56 @@ All databases run in the same PostgreSQL instance within the Docker Compose setu
 | POST   | `/api/v1/cm/register` | Node registration |
 | GET    | `/api/v1/ping` | Heartbeat check |
 | POST   | `/api/v1/bn/backups/{id}/execute` | Execute backup |
+
+## Communication Flow
+
+### Node Registration
+```
+Backup Node Startup
+  ↓
+POST /api/v1/cm/register
+  ↓
+Cluster Manager validates
+  ↓
+Stores in bcm.nodes
+  ↓
+Returns 200 OK
+```
+
+### Heartbeat Monitoring
+```
+Scheduled Task (Cluster Manager)
+  ↓
+GET /api/v1/ping (all nodes)
+  ↓
+Success → Mark ACTIVE
+Timeout (5s) → Mark INACTIVE
+  ↓
+Sync node status
+```
+
+## Caching & Performance
+
+### Caffeine Cache Configuration
+- **TTL:** 5 minutes
+- **Max Entries:** 100
+- **Cached Data:** Backup pages, client pages, task pages
+
+### Cache Invalidation
+```
+Backup Node modifies data
+  ↓
+Stores event in event_store table
+  ↓
+Cluster Manager polls every 5s
+  ↓
+Acknowledges events
+  ↓
+Clears relevant caches
+```
+
+**Endpoint:** `GET /api/v1/cm/cache/inspect` (debug)
+
 
 ## Security Design
 
